@@ -1,26 +1,27 @@
 import SwiftUI
 
 struct ContentView: View {
-    // Game state
+    // Tap Frenzy mode (Tutorial 1)
+    
     @State private var timeRemaining: Int = 10
     @State private var score: Int = 0
     @State private var isRunning: Bool = false
     @State private var showResult: Bool = false
 
-    // Persist best score across launches
+
     @AppStorage("bestScore") private var bestScore: Int = 0
 
-    // Timer
+
     @State private var timer: Timer? = nil
 
     var body: some View {
         ZStack {
-            // Background
+        
             Color(.black)
                 .ignoresSafeArea()
 
             VStack(spacing: 28) {
-                // Title and score
+              
                 VStack(spacing: 8) {
                     Text("Tap Frenzy")
                         .font(.largeTitle.weight(.bold))
@@ -36,7 +37,7 @@ struct ContentView: View {
                         .monospacedDigit()
                 }
 
-                // Progress bar / time remaining
+                
                 VStack(spacing: 8) {
                     ZStack(alignment: .leading) {
                         Capsule()
@@ -98,11 +99,11 @@ struct ContentView: View {
 
     private func handleTap() {
         if !isRunning {
-            // Start a new game on first tap
+           
             startGame()
             return
         }
-        // Count taps only while running
+        
         score += 1
     }
 
@@ -136,7 +137,7 @@ struct ContentView: View {
     }
 
     private func resetForNextRound() {
-        // Keep last score visible in the main view text, allow immediate restart on tap
+       
         isRunning = false
         timeRemaining = 10
     }
@@ -190,6 +191,10 @@ private struct ResultView: View {
     }
 }
 
-#Preview {
+#Preview("Tap Frenzy") {
     ContentView()
+}
+
+#Preview("Home") {
+    HomeView()
 }
