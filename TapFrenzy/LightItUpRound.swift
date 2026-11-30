@@ -1,4 +1,4 @@
-struct LightItUpRound {
+nonisolated struct LightItUpRound {
     static let length = 60
 
     enum Phase: Equatable {

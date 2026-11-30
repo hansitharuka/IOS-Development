@@ -8,6 +8,7 @@ struct LightItUpView: View {
     private let charcoal = Color(red: 15 / 255, green: 17 / 255, blue: 20 / 255)
     private let blue = Color(red: 87 / 255, green: 154 / 255, blue: 246 / 255)
 
+    @AppStorage("lightItUpBest") private var bestScore = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var round = LightItUpRound()
     @State private var startedAt: ContinuousClock.Instant?
@@ -45,6 +46,11 @@ struct LightItUpView: View {
             guard round.phase == .playing, let startedAt else { return }
             round.advance(to: startedAt.duration(to: clock.now))
         }
+        .onChange(of: round.phase) { _, phase in
+            if phase == .over && round.score > bestScore {
+                bestScore = round.score
+            }
+        }
     }
 
     private var header: some View {
@@ -58,6 +64,7 @@ struct LightItUpView: View {
             HStack {
                 stat("Score", value: round.score)
                 stat("Level", value: round.level.rawValue, color: blue)
+                stat("Best", value: bestScore)
             }
 
             ProgressView(value: Double(round.secondsRemaining), total: Double(LightItUpRound.length))
@@ -136,6 +143,9 @@ struct LightItUpView: View {
                 .font(.system(size: 64, weight: .black, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(blue)
+            Text("Best: \(bestScore)")
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(.secondary)
             roundButton("Play Again")
         }
         .padding(24)
@@ -145,15 +155,18 @@ struct LightItUpView: View {
     }
 
     private func roundButton(_ title: String) -> some View {
-        Button(title) {
+        Button {
             startedAt = clock.now
             round.start()
+        } label: {
+            Text(title)
+                .font(.headline)
+                .padding(.horizontal, 22)
+                .frame(minHeight: 46)
+                .foregroundStyle(charcoal)
+                .background(blue, in: Capsule())
+                .contentShape(Capsule())
         }
-        .font(.headline)
-        .padding(.horizontal, 22)
-        .frame(minHeight: 46)
-        .foregroundStyle(charcoal)
-        .background(blue, in: Capsule())
         .buttonStyle(.plain)
     }
 

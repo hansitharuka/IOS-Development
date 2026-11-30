@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct HomeView: View {
+    @AppStorage("highScore") private var tapFrenzyBest = 0
+    @AppStorage("lightItUpBest") private var lightItUpBest = 0
+
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
@@ -17,13 +20,13 @@ struct HomeView: View {
                         .toolbar(.visible, for: .navigationBar)
                 } label: {
                     modeLabel("Tap Frenzy", detail: "Tap as fast as you can in 10 seconds.",
-                              icon: "bolt.fill", color: .mint)
+                              best: tapFrenzyBest, icon: "bolt.fill", color: .mint)
                 }
                 NavigationLink {
                     LightItUpView()
                 } label: {
                     modeLabel("Light It Up", detail: "Catch the lit cards as the grid grows.",
-                              icon: "square.grid.2x2.fill", color: .blue)
+                              best: lightItUpBest, icon: "square.grid.2x2.fill", color: .blue)
                 }
             }
             .buttonStyle(.plain)
@@ -36,7 +39,7 @@ struct HomeView: View {
         .preferredColorScheme(.dark)
     }
 
-    private func modeLabel(_ title: String, detail: String, icon: String, color: Color) -> some View {
+    private func modeLabel(_ title: String, detail: String, best: Int, icon: String, color: Color) -> some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
                 .font(.title3.bold())
@@ -50,6 +53,9 @@ struct HomeView: View {
                 Text(detail)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                Text("Best: \(best)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(color)
             }
             Spacer(minLength: 4)
             Image(systemName: "chevron.right")
