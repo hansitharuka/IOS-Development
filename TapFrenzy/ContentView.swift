@@ -11,6 +11,8 @@ struct ContentView: View {
     private let clock = ContinuousClock()
     private let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
+    @AppStorage("highScore") private var highScore = 0
+
     @State private var phase: GamePhase = .idle
     @State private var score = 0
     @State private var timeRemaining = 10
@@ -54,6 +56,8 @@ struct ContentView: View {
                 VStack(spacing: 16) {
                     Text("Time's up!")
                         .font(.title2.bold())
+                    Text("Best: \(highScore)")
+                        .monospacedDigit()
                     Button("Play Again", action: resetRound)
                         .buttonStyle(.borderedProminent)
                         .tint(.mint)
@@ -85,6 +89,7 @@ struct ContentView: View {
         guard phase == .playing, let roundEndsAt else { return }
         let remaining = now.duration(to: roundEndsAt)
         if remaining <= .zero {
+            highScore = max(highScore, score)
             timeRemaining = 0
             phase = .over
             return
