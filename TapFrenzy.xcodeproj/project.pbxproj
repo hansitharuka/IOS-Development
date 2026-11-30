@@ -11,9 +11,9 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		E6575F5B30A85FFB000A4A0A /* TapFrenzy */ = {
+		E6575F5B30A85FFB000A4A0A /* Games */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = TapFrenzy;
+			path = Games;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -32,7 +32,7 @@
 		E6575F5030A85FFB000A4A0A = {
 			isa = PBXGroup;
 			children = (
-				E6575F5B30A85FFB000A4A0A /* TapFrenzy */,
+				E6575F5B30A85FFB000A4A0A /* Games */,
 				E6575F5A30A85FFB000A4A0A /* Products */,
 			);
 			sourceTree = "<group>";
@@ -61,7 +61,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				E6575F5B30A85FFB000A4A0A /* TapFrenzy */,
+				E6575F5B30A85FFB000A4A0A /* Games */,
 			);
 			name = TapFrenzy;
 			packageProductDependencies = (
