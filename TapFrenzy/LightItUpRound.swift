@@ -11,17 +11,49 @@ struct LightItUpRound {
     }
 
     enum Level: Int {
-        case one = 1
+        case one = 1, two, three, four
 
-        var gridCount: Int { 3 }
-        var columns: Int { 3 }
-        var litWindow: Duration { .milliseconds(1500) }
-        var cadence: Duration { .milliseconds(1875) }
+        static let length = 15
+
+        init(elapsed: Duration) {
+            self = Self(rawValue: 1 + Int(elapsed.components.seconds) / Self.length) ?? .four
+        }
+
+        var gridCount: Int {
+            switch self {
+            case .one: 3
+            case .two: 4
+            case .three: 6
+            case .four: 9
+            }
+        }
+
+        var columns: Int { self == .two ? 2 : 3 }
+
+        var litWindow: Duration {
+            switch self {
+            case .one: .milliseconds(1500)
+            case .two: .milliseconds(1200)
+            case .three: .seconds(1)
+            case .four: .milliseconds(800)
+            }
+        }
+
+        var cadence: Duration {
+            switch self {
+            case .one: .milliseconds(1875)
+            case .two: .milliseconds(1500)
+            case .three: .milliseconds(1250)
+            case .four: .seconds(1)
+            }
+        }
+
+        var endsAt: Duration { .seconds(rawValue * Self.length) }
     }
 
     struct Feedback: Equatable {
         enum Kind {
-            case hit, wrong, missed
+            case hit, wrong, missed, levelUp
         }
 
         let kind: Kind
@@ -47,11 +79,10 @@ struct LightItUpRound {
     mutating func advance(to elapsed: Duration) {
         refresh(at: elapsed)
         guard phase == .playing, elapsed >= nextLightAt,
-              elapsed + level.litWindow <= .seconds(Self.length) else { return }
+              elapsed + level.litWindow <= level.endsAt else { return }
 
-        if let index = cards.indices.randomElement() {
-            cards[index].isLit = true
-        }
+        let targetCount = level == .four ? Int.random(in: 1...2) : 1
+        for index in cards.indices.shuffled().prefix(targetCount) { cards[index].isLit = true }
         litUntil = elapsed + level.litWindow
         nextLightAt = elapsed + level.cadence
     }
@@ -85,7 +116,16 @@ struct LightItUpRound {
         if secondsRemaining == 0 {
             phase = .over
             clearLights()
+            return
         }
+
+        let currentLevel = Level(elapsed: elapsed)
+        guard level != currentLevel else { return }
+        level = currentLevel
+        cards = (0..<level.gridCount).map { Card(id: $0) }
+        litUntil = nil
+        nextLightAt = elapsed
+        flash(.levelUp, cardID: nil, at: elapsed)
     }
 
     private mutating func clearLights() {
@@ -99,6 +139,7 @@ struct LightItUpRound {
     }
 
     private mutating func flash(_ kind: Feedback.Kind, cardID: Int?, at elapsed: Duration) {
-        feedback = Feedback(kind: kind, cardID: cardID, endsAt: elapsed + .milliseconds(350))
+        let duration: Duration = .milliseconds(kind == .levelUp ? 850 : 350)
+        feedback = Feedback(kind: kind, cardID: cardID, endsAt: elapsed + duration)
     }
 }

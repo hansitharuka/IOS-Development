@@ -100,6 +100,7 @@ struct LightItUpView: View {
     private func tile(for card: LightItUpRound.Card) -> some View {
         let shape = RoundedRectangle(cornerRadius: 12)
         let flash = round.feedback?.cardID == card.id ? feedbackColor : nil
+        let glow = levelColor
 
         return Button {
             guard let startedAt else { return }
@@ -108,9 +109,9 @@ struct LightItUpView: View {
             }
         } label: {
             shape
-                .fill(card.isLit ? blue : flash?.opacity(0.45) ?? .white.opacity(0.045))
-                .overlay(shape.strokeBorder(card.isLit ? blue : .white.opacity(0.1)))
-                .shadow(color: card.isLit ? blue.opacity(0.42) : .clear, radius: 12)
+                .fill(card.isLit ? glow : flash?.opacity(0.45) ?? .white.opacity(0.045))
+                .overlay(shape.strokeBorder(card.isLit ? glow : .white.opacity(0.1)))
+                .shadow(color: card.isLit ? glow.opacity(0.42) : .clear, radius: 12)
                 .aspectRatio(1, contentMode: .fit)
                 .scaleEffect(card.isLit && !reduceMotion ? 1.08 : 1)
                 .contentShape(shape)
@@ -161,6 +162,7 @@ struct LightItUpView: View {
         case .hit: "+1 point"
         case .wrong: "Wrong card"
         case .missed: "Missed the light"
+        case .levelUp: "Level \(round.level.rawValue)!"
         case nil: "Tap the lit cards"
         }
     }
@@ -169,7 +171,17 @@ struct LightItUpView: View {
         switch round.feedback?.kind {
         case .hit: .green
         case .wrong, .missed: .red
+        case .levelUp: levelColor
         case nil: nil
+        }
+    }
+
+    private var levelColor: Color {
+        switch round.level {
+        case .one: blue
+        case .two: Color(red: 214 / 255, green: 162 / 255, blue: 76 / 255)
+        case .three: .mint
+        case .four: .purple
         }
     }
 }
