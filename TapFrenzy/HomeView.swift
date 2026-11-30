@@ -14,6 +14,7 @@ struct HomeView: View {
                 NavigationLink {
                     ContentView()
                         .navigationBarTitleDisplayMode(.inline)
+                        .toolbar(.visible, for: .navigationBar)
                 } label: {
                     modeLabel("Tap Frenzy", detail: "Tap as fast as you can in 10 seconds.",
                               icon: "bolt.fill", color: .mint)
