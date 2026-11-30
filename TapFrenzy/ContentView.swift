@@ -14,6 +14,10 @@ struct ContentView: View {
     private let minimumButtonSize: CGFloat = 88
     private let clock = ContinuousClock()
     private let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
+    private let backgroundColor = Color(red: 15 / 255, green: 17 / 255, blue: 20 / 255)
+    private let scoreColor = Color(red: 90 / 255, green: 184 / 255, blue: 118 / 255)
+    private let buttonColor = Color(red: 122 / 255, green: 199 / 255, blue: 146 / 255)
+    private let amber = Color(red: 214 / 255, green: 162 / 255, blue: 76 / 255)
 
     @AppStorage("highScore") private var highScore = 0
 
@@ -26,18 +30,22 @@ struct ContentView: View {
     @State private var buttonSize: CGFloat = 200
 
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 0) {
             Text("Tap Frenzy")
-                .font(.title.bold())
+                .font(.system(size: 23, weight: .bold, design: .rounded))
+                .fontWidth(.expanded)
                 .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 28)
 
             Text(phase == .over ? "FINAL SCORE" : "SCORE")
                 .font(.caption.monospaced())
+                .tracking(2)
                 .foregroundStyle(.secondary)
             Text("\(score)")
-                .font(.system(size: 80, weight: .heavy, design: .rounded))
+                .font(.system(size: 72, weight: .black, design: .rounded))
+                .fontWidth(.expanded)
                 .monospacedDigit()
-                .foregroundStyle(.mint)
+                .foregroundStyle(scoreColor)
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .trailing) {
                     if phase == .playing && multiplier > 1 {
@@ -47,23 +55,41 @@ struct ContentView: View {
                             .accessibilityLabel("\(multiplier) times combo")
                     }
                 }
+                .padding(.bottom, 16)
 
-            ProgressView(value: Double(timeRemaining), total: Double(roundDuration))
-                .tint(timeRemaining <= 4 ? .orange : .mint)
-                .accessibilityHidden(true)
+            GeometryReader { geometry in
+                let fraction = CGFloat(timeRemaining) / CGFloat(roundDuration)
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(.white.opacity(0.06))
+                    Rectangle()
+                        .fill(timeRemaining <= 4 ? amber : scoreColor)
+                        .frame(width: geometry.size.width * fraction)
+                }
+                .clipShape(Capsule())
+            }
+            .frame(height: 8)
+            .accessibilityHidden(true)
+            .padding(.bottom, 16)
             Text("\(timeRemaining)s left")
+                .font(.system(.subheadline, design: .monospaced))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .accessibilityLabel("\(timeRemaining) seconds left")
+                .padding(.bottom, 48)
 
             switch phase {
             case .idle, .playing:
                 Button(action: tap) {
                     Text("TAP")
-                        .font(.title.bold())
-                        .foregroundStyle(.black)
+                        .font(.system(size: 28, weight: .black, design: .rounded))
+                        .fontWidth(.expanded)
+                        .foregroundStyle(backgroundColor)
                         .frame(width: buttonSize, height: buttonSize)
-                        .background(.mint, in: Circle())
+                        .background {
+                            Circle()
+                                .fill(buttonColor)
+                                .shadow(color: scoreColor.opacity(0.28), radius: 22)
+                        }
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -76,8 +102,8 @@ struct ContentView: View {
                         .monospacedDigit()
                     Button("Play Again", action: resetRound)
                         .buttonStyle(.borderedProminent)
-                        .tint(.mint)
-                        .foregroundStyle(.black)
+                        .tint(buttonColor)
+                        .foregroundStyle(backgroundColor)
                 }
                 .frame(height: initialButtonSize)
             }
@@ -85,7 +111,7 @@ struct ContentView: View {
         .frame(maxWidth: 340)
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(red: 0.06, green: 0.07, blue: 0.08).ignoresSafeArea())
+        .background(backgroundColor.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .onReceive(timer) { _ in updateCountdown(at: clock.now) }
     }
